@@ -1,0 +1,22 @@
+name: Bug or CAD issue
+description: Report a file error, clearance issue, BOM mistake, or broken documentation link.
+labels: ["needs-triage"]
+body:
+  - type: input
+    id: variant
+    attributes:
+      label: Configuration or variant
+      description: Which frame, drive layout, belt width, or folder applies (for example V2 2WD 9 mm printed, LDO Batch 2, or VT 300).
+      placeholder: V2 / VT, 2WD / AWD, 6 mm / 9 mm, printed / sheet metal / LDO
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Describe the issue clearly, including the exact file path or part name if known.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Photos, measurements, or screenshots
+      description: Attach screenshots, clearance measurements, or links that help reproduce the issue.

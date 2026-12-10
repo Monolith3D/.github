@@ -1,0 +1,96 @@
+# Reusable hardware issue and pull request labeling workflow for Monolith3D repositories.
+# Applies type labels (fix -> bug, feat -> enhancement, docs -> documentation), usermod for
+# UserMods/ changes, and needs-triage for unlabelled issues or unmapped pull requests.
+# Reads only the GitHub API and event payload and never checks out untrusted pull request code.
+name: Label hardware
+
+on:
+  workflow_call:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    name: label
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Apply labels
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs'
+
+          const payload = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
+          const repo = payload.repository?.full_name
+          const item = process.env.EVENT_NAME === 'issues' ? payload.issue : payload.pull_request
+          if (!repo || !item?.number) process.exit(0)
+
+          const headers = {
+            Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          }
+
+          async function gh(method, endpoint, body) {
+            const response = await fetch(`https://api.github.com/repos/${repo}${endpoint}`, {
+              method,
+              headers,
+              ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            })
+            if (!response.ok) {
+              const text = await response.text()
+              throw new Error(`GitHub API ${method} ${endpoint} -> ${response.status}: ${text}`)
+            }
+            return response.status === 204 ? null : response.json()
+          }
+
+          const existing = new Set((item.labels ?? []).map(label => label.name))
+
+          if (process.env.EVENT_NAME === 'issues') {
+            if (existing.size === 0) {
+              await gh('POST', `/issues/${item.number}/labels`, { labels: ['needs-triage'] })
+            }
+            process.exit(0)
+          }
+
+          const toAdd = []
+          const categoryLabels = new Set(['bug', 'enhancement', 'documentation', 'question', 'usermod'])
+          const prefixMap = {
+            fix: 'bug',
+            feat: 'enhancement',
+            docs: 'documentation',
+          }
+
+          const match = /^([a-z]+)(?:\([^)]*\))?!?:/.exec((item.title ?? '').trim().toLowerCase())
+          const mapped = match ? prefixMap[match[1]] : undefined
+          if (mapped && !existing.has(mapped)) {
+            toAdd.push(mapped)
+          }
+
+          const files = []
+          for (let page = 1; page <= 30; page++) {
+            const batch = await gh('GET', `/pulls/${item.number}/files?per_page=100&page=${page}`)
+            files.push(...batch)
+            if (batch.length < 100) break
+          }
+
+          const touchesUserMod = files.some(file => /^usermods\//i.test(file.filename ?? ''))
+          if (touchesUserMod && !existing.has('usermod')) {
+            toAdd.push('usermod')
+          }
+
+          const hasCategory = [...existing, ...toAdd].some(name => categoryLabels.has(name))
+          if (!hasCategory && !existing.has('needs-triage')) {
+            toAdd.push('needs-triage')
+          }
+
+          if (toAdd.length > 0) {
+            await gh('POST', `/issues/${item.number}/labels`, { labels: toAdd })
+          }
+          EOF
