@@ -1,0 +1,117 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "Something is broken or behaving incorrectly"
+  },
+  {
+    "name": "enhancement",
+    "color": "a2eeef",
+    "description": "Requested improvement or new capability"
+  },
+  {
+    "name": "documentation",
+    "color": "0075ca",
+    "description": "Improvements or additions to documentation"
+  },
+  {
+    "name": "question",
+    "color": "d876e3",
+    "description": "Further information is requested"
+  },
+  {
+    "name": "performance",
+    "color": "5319e7",
+    "description": "Speed or memory use"
+  },
+  {
+    "name": "security",
+    "color": "b60205",
+    "description": "Security fix. Reports go through the private route"
+  },
+  {
+    "name": "needs-triage",
+    "color": "fbca04",
+    "description": "Needs maintainer review and initial categorization"
+  },
+  {
+    "name": "needs more info",
+    "color": "bf8700",
+    "description": "Triage found no bug yet. Waiting on the reporter"
+  },
+  {
+    "name": "accepted",
+    "color": "0e8a16",
+    "description": "Feature request accepted"
+  },
+  {
+    "name": "planned",
+    "color": "1d76db",
+    "description": "Scheduled by a maintainer"
+  },
+  {
+    "name": "duplicate",
+    "color": "cfd3d7",
+    "description": "This issue or pull request already exists"
+  },
+  {
+    "name": "invalid",
+    "color": "e4e669",
+    "description": "This doesn't seem right"
+  },
+  {
+    "name": "wontfix",
+    "color": "ffffff",
+    "description": "This will not be worked on"
+  },
+  {
+    "name": "good first issue",
+    "color": "7057ff",
+    "description": "Good for newcomers"
+  },
+  {
+    "name": "help wanted",
+    "color": "008672",
+    "description": "Extra attention is needed"
+  },
+  {
+    "name": "DO NOT MERGE",
+    "color": "b60205",
+    "description": "Experimental pull request. Do not merge"
+  },
+  {
+    "name": "needs-rebase",
+    "color": "e4e669",
+    "description": "Conflicts with main and needs a rebase"
+  },
+  {
+    "name": "size:XS",
+    "color": "0e8a16",
+    "description": "0-9 effective changed lines (test files excluded in mixed PRs)"
+  },
+  {
+    "name": "size:S",
+    "color": "5ebd3e",
+    "description": "10-29 effective changed lines (test files excluded in mixed PRs)"
+  },
+  {
+    "name": "size:M",
+    "color": "fbca04",
+    "description": "30-99 effective changed lines (test files excluded in mixed PRs)"
+  },
+  {
+    "name": "size:L",
+    "color": "fe7d37",
+    "description": "100-499 effective changed lines (test files excluded in mixed PRs)"
+  },
+  {
+    "name": "size:XL",
+    "color": "d93f0b",
+    "description": "500-999 effective changed lines (test files excluded in mixed PRs)"
+  },
+  {
+    "name": "size:XXL",
+    "color": "b60205",
+    "description": "1000+ effective changed lines (test files excluded in mixed PRs)"
+  }
+]

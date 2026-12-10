@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and build help
+    url: https://discord.gg/monolith3d
+    about: Ask build, sourcing, and configuration questions on the Monolith Discord.
