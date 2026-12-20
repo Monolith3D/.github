@@ -1,0 +1,27 @@
+[
+  {
+    "files": "^core/(?:composition(?:-load)?|pair-(?:matrix|solver))\\.[cm]?[jt]s$",
+    "retired": true,
+    "message": "Use core/pairs.ts for project selection and combination."
+  },
+  {
+    "files": "^(?:core|builder|pipeline|server)/",
+    "dependency": "^core/(?:composition(?:-load)?|pair-(?:matrix|solver))(?:\\.|$)",
+    "message": "Replace the retired dependency with core/pairs.ts."
+  },
+  {
+    "files": "^core/",
+    "dependency": "^(?:builder|server|pipeline)/",
+    "message": "Core cannot depend on the browser, server or packager. Pass the input to core."
+  },
+  {
+    "files": "^(?!core/pairs\\.ts$)(?:core|builder|server|pipeline)/",
+    "owner": "^(?:evaluateSelection|combineMatrices|pairEffects|readCombinedCode)$",
+    "message": "Reuse the project combination implementation in core/pairs.ts."
+  },
+  {
+    "files": "^(?:core|builder|server|pipeline)/",
+    "message": "Put project identities in input data instead of branching in the engine.",
+    "projectBranch": true
+  }
+]
