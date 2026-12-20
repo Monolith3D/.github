@@ -1,0 +1,54 @@
+name: Architecture
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+
+jobs:
+  boundaries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: github.repository != 'Monolith3D/.github'
+        with:
+          repository: Monolith3D/.github
+          ref: main
+          path: rules
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.19.0
+          package-manager-cache: false
+      - name: Check changed source against the base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          set -eu
+          tool=rules/architecture
+          args=()
+          if [[ "$GITHUB_REPOSITORY" == "Monolith3D/.github" ]]; then
+            tool=source/architecture
+          elif [[ "$GITHUB_REPOSITORY" == "Monolith3D/BuildThrough" ]]; then
+            args+=(--policy "$tool/buildthrough.json")
+          fi
+          npm ci --prefix "$tool" --ignore-scripts --no-audit --no-fund
+          if [[ "$GITHUB_REPOSITORY" == "Monolith3D/.github" ]]; then
+            npm run --prefix "$tool" typecheck
+            npm test --prefix "$tool"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/description"
+            args+=(--description "$RUNNER_TEMP/description")
+          fi
+          node "$tool/check.ts" --repo source --base "$BASE" --head "$GITHUB_SHA" "${args[@]}"

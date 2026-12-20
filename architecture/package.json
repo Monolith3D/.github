@@ -1,0 +1,11 @@
+{
+  "name": "architecture-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test check.test.ts",
+    "typecheck": "tsc --noEmit --target es2023 --module nodenext --strict --allowImportingTsExtensions --skipLibCheck check.ts check.test.ts"
+  },
+  "dependencies": {"typescript": "5.9.3"},
+  "devDependencies": {"@types/node": "24.10.1"}
+}
